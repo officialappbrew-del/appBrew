@@ -22,13 +22,13 @@ navLinks.querySelectorAll("a").forEach((link) => {
 // Keep the copyright year current
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// Demo contact form: validate in the browser, but do not pretend to send data
+// Contact form: validate, then open the user's email app addressed to appbrew Labs
 const contactForm = document.getElementById("contactForm");
 const formNote = document.getElementById("formNote");
 
 if (contactForm && formNote) {
   contactForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+    event.preventDefault();
 
     if (!contactForm.checkValidity()) {
       contactForm.reportValidity();
@@ -36,7 +36,18 @@ if (contactForm && formNote) {
     }
 
     const name = document.getElementById("name").value.trim();
-    formNote.textContent = `Thank you${name ? ", " + name : ""}! Your form passed front-end validation. No message was sent because this demo has no backend.`;
+    const email = document.getElementById("email").value.trim();
+    const subject = document.getElementById("subject").value;
+    const message = document.getElementById("message").value.trim();
+
+    const mailSubject = encodeURIComponent(`${subject} — from ${name}`);
+    const mailBody = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\n\n${message}`
+    );
+
+    window.location.href = `mailto:official.appbrew@gmail.com?subject=${mailSubject}&body=${mailBody}`;
+
+    formNote.textContent = `Thanks${name ? ", " + name : ""}! Your email app is opening with the message addressed to official.appbrew@gmail.com.`;
     formNote.classList.add("success-message");
     contactForm.reset();
   });
