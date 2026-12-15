@@ -90,3 +90,45 @@ if ("IntersectionObserver" in window) {
     counter.textContent = counter.dataset.count;
   });
 }
+
+// Background video: load only on desktop + good network + not reduced motion
+(function initBackgroundVideo() {
+  const video = document.querySelector(".bg-video");
+  if (!video) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isMobile = window.matchMedia("(max-width: 800px)").matches;
+  const conn = navigator.connection || {};
+  const slowConnection =
+    conn.saveData ||
+    /2g/.test(conn.effectiveType || "") ||
+    (conn.downlink && conn.downlink < 1.5);
+
+  // Any condition met → do not load video, poster image serves as background
+  if (reducedMotion || isMobile || slowConnection) {
+    return;
+  }
+
+  // Load video after page load, not blocking first paint
+  window.addEventListener("load", () => {
+    // Double-check network status before loading
+    if (conn.saveData || /2g/.test(conn.effectiveType || "")) return;
+
+    video.load();
+
+    video.addEventListener("canplay", () => {
+      video.classList.add("is-ready");
+      document.body.classList.add("bg-video-active");
+      video.play().catch(() => {
+        // Autoplay blocked (e.g., some browsers' power-saving mode)
+        video.classList.remove("is-ready");
+        document.body.classList.remove("bg-video-active");
+      });
+    }, { once: true });
+
+    video.addEventListener("error", () => {
+      // Video failed to load, silently fall back to poster
+      video.style.display = "none";
+    }, { once: true });
+  }, { once: true });
+})();
