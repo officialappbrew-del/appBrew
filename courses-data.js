@@ -82,7 +82,7 @@
       title: "Advanced Python & Automation",
       desc: "Decorators, generators, async programming, and build automation tools.",
       category: "python",
-      priceNgn: 185000,
+      priceNgn: 200000,
       oldPriceNgn: 220000,
       tag: "Automation",
       tagClass: "tag-dev",
