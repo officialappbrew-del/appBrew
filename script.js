@@ -7,7 +7,67 @@ const navLinks = document.getElementById("navLinks");
 // The inline fallback owns the mobile-nav listeners to avoid duplicate toggles.
 
 // Keep the copyright year current
-document.getElementById("year").textContent = new Date().getFullYear();
+const yearElement = document.getElementById("year");
+if (yearElement) yearElement.textContent = new Date().getFullYear();
+
+// Student directory search and pagination
+(function initStudentDirectory() {
+  const grid = document.getElementById("studentGrid");
+  const search = document.getElementById("studentSearch");
+  const results = document.getElementById("studentResults");
+  const pagination = document.getElementById("studentPagination");
+  const pageList = document.getElementById("studentPageList");
+  const prev = document.getElementById("studentPrev");
+  const next = document.getElementById("studentNext");
+  if (!grid || !search || !pagination) return;
+
+  const cards = Array.from(grid.querySelectorAll(".student-card"));
+  let currentPage = 1;
+
+  function pageSize() {
+    return 10;
+  }
+
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    const matches = cards.filter((card) => card.textContent.toLowerCase().includes(query));
+    const size = pageSize();
+    const pageCount = Math.max(1, Math.ceil(matches.length / size));
+    currentPage = Math.min(currentPage, pageCount);
+
+    cards.forEach((card) => { card.hidden = true; });
+    const start = (currentPage - 1) * size;
+    matches.slice(start, start + size).forEach((card) => { card.hidden = false; });
+
+    if (results) {
+      results.textContent = matches.length
+        ? `${matches.length} student${matches.length === 1 ? "" : "s"} found`
+        : "No students match your search";
+    }
+
+    pageList.innerHTML = "";
+    for (let page = 1; page <= pageCount; page += 1) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `student-page-btn${page === currentPage ? " active" : ""}`;
+      button.textContent = String(page);
+      button.setAttribute("aria-label", `Show student page ${page}`);
+      if (page === currentPage) button.setAttribute("aria-current", "page");
+      button.addEventListener("click", () => { currentPage = page; render(); });
+      pageList.appendChild(button);
+    }
+
+    prev.disabled = currentPage === 1;
+    next.disabled = currentPage === pageCount;
+    pagination.hidden = matches.length <= 10;
+  }
+
+  search.addEventListener("input", () => { currentPage = 1; render(); });
+  prev.addEventListener("click", () => { if (currentPage > 1) { currentPage -= 1; render(); } });
+  next.addEventListener("click", () => { currentPage += 1; render(); });
+  window.addEventListener("resize", render);
+  render();
+})();
 
 // Contact form: validate, then open the user's email app addressed to appbrew Labs
 const contactForm = document.getElementById("contactForm");
@@ -124,7 +184,7 @@ if ("IntersectionObserver" in window) {
 // BESTIT TRAINING CENTER — GALLERY
 // =============================================
 (function initGallery() {
-  const galleryImages = ["conference1.jpeg", "conference2.jpeg", "conference3.jpeg", "conference4.jpeg"];
+  const galleryImages = ["assets/conference1.jpeg", "assets/conference2.jpeg", "assets/conference3.jpeg", "assets/conference4.jpeg"];
   let currentImageIndex = 0;
   const mainImg = document.getElementById("galleryMainImg");
   const thumbnailsContainer = document.getElementById("thumbnailsContainer");
