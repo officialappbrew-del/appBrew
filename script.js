@@ -1,23 +1,10 @@
+if (!document.getElementById("menuToggle")) { /* page has no nav */ }
+
 // Mobile navigation
 const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 
-menuToggle.addEventListener("click", () => {
-  const isOpen = navLinks.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(isOpen));
-  menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
-  menuToggle.textContent = isOpen ? "✕" : "☰";
-});
-
-// Close the mobile menu after selecting a section
-navLinks.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute("aria-label", "Open navigation");
-    menuToggle.textContent = "☰";
-  });
-});
+// The inline fallback owns the mobile-nav listeners to avoid duplicate toggles.
 
 // Keep the copyright year current
 document.getElementById("year").textContent = new Date().getFullYear();
@@ -185,6 +172,9 @@ if ("IntersectionObserver" in window) {
 // Reads data from courses-data.js via window.BESTIT_COURSES
 // =============================================
 (function initTrainingCatalogue() {
+  const COURSE_PAGES = { 1:"courses/course-python-programming-mastery.html", 2:"courses/course-advanced-python-automation.html", 3:"courses/course-data-analytics.html", 4:"courses/course-data-science-python.html", 5:"courses/course-frontend-development-react.html", 6:"courses/course-backend-development.html", 7:"courses/course-fullstack-web-developer.html", 8:"courses/course-machine-learning-ai.html", 9:"courses/course-deep-learning-tensorflow.html", 10:"courses/course-aws-cloud-practitioner.html", 11:"courses/course-devops-docker-kubernetes.html", 12:"courses/course-generative-ai-llms.html", 13:"courses/course-sql-for-data-analysis.html", 14:"courses/course-javascript-masterclass.html", 15:"courses/course-natural-language-processing.html", 16:"courses/course-data-structures-algorithms.html", 17:"courses/course-java-programming.html", 18:"courses/course-cyber-security.html" };
+  function coursePageUrl(id){ return COURSE_PAGES[id] || "#training"; }
+
   const courseGrid = document.getElementById("courseGrid");
   const filterButtons = document.getElementById("filterButtons");
   if (!courseGrid || !window.BESTIT_COURSES) return;
@@ -227,7 +217,7 @@ if ("IntersectionObserver" in window) {
     courseGrid.innerHTML = filtered.map((course) => `
       <div class="course-card">
         <div class="course-tag ${course.tagClass}">${course.tag}</div>
-        <div class="course-title">${course.title}</div>
+        <div class="course-title"><a href="${coursePageUrl(course.id)}">${course.title}</a></div>
         <div class="course-desc">${course.desc}</div>
         <div class="course-meta">
           <span><i class="fas fa-calendar-alt"></i> Virtual / Physical • 4–12 weeks</span>
@@ -258,8 +248,7 @@ if ("IntersectionObserver" in window) {
     document.querySelectorAll(".btn-details").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = parseInt(btn.getAttribute("data-course-id"), 10);
-        const course = allCourses.find((c) => c.id === id);
-        if (course) openCourseDetailsModal(course);
+        window.location.href = coursePageUrl(id);
       });
     });
   }
@@ -268,6 +257,7 @@ if ("IntersectionObserver" in window) {
   const modalTitle = document.getElementById("modalCourseTitle");
   const modalBody = document.getElementById("modalBodyContent");
   const modalWa = document.getElementById("modalWhatsAppLink");
+  const modalOutline = document.getElementById("modalOutlineLink");
   const closeBtn = document.getElementById("closeModalBtn");
 
   function openCourseDetailsModal(course) {
@@ -289,6 +279,7 @@ if ("IntersectionObserver" in window) {
 
     const msg = `Hello BestIT Training Center in Port Harcourt (appbrew Labs), I've reviewed the details for "${course.title}" and I want to enroll (Virtual or Physical at PH). Please guide me on payment.`;
     modalWa.href = `${BASE_WHATSAPP_URL}${encodeURIComponent(msg)}`;
+    if (modalOutline) modalOutline.href = coursePageUrl(course.id);
     modal.classList.add("active");
     document.body.style.overflow = "hidden";
   }

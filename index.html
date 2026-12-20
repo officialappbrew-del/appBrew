@@ -530,6 +530,7 @@
       </div>
       <div class="modal-body" id="modalBodyContent"></div>
       <div class="modal-footer">
+        <a id="modalOutlineLink" class="modal-outline-link" href="#">View full outline →</a>
         <a href="#" id="modalWhatsAppLink" class="whatsapp-link-modal" target="_blank" rel="noopener">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.74.46 3.44 1.32 4.94L2 22l5.35-1.4a9.9 9.9 0 0 0 4.69 1.2h.01c5.43 0 9.84-4.4 9.84-9.84S17.47 2 12.04 2Zm0 17.98h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.1.81.83-3.03-.2-.31a8.13 8.13 0 0 1-1.25-4.34c0-4.51 3.68-8.18 8.2-8.18a8.18 8.18 0 0 1 8.18 8.19c0 4.51-3.67 8.19-8.17 8.19Zm4.5-6.13c-.25-.12-1.46-.72-1.68-.8-.23-.09-.4-.13-.56.12-.17.25-.65.8-.8.97-.14.16-.29.18-.54.06-.25-.13-1.04-.39-1.98-1.23-.73-.65-1.23-1.46-1.37-1.71-.15-.25-.02-.39.1-.51.12-.12.25-.29.37-.43.13-.15.17-.25.25-.42.09-.16.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.4-.42-.56-.43h-.47c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.06s.88 2.39 1 2.55c.13.17 1.73 2.64 4.2 3.7.58.26 1.04.41 1.4.53.59.18 1.12.16 1.55.1.47-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.11-.23-.17-.48-.29Z"/>
@@ -543,5 +544,34 @@
   <!-- courses-data.js must load BEFORE script.js so window.BESTIT_COURSES is ready -->
   <script src="courses-data.js" defer></script>
   <script src="script.js" defer></script>
+
+  <!-- =============================================
+       FALLBACK MOBILE NAVIGATION
+       Runs even if script.js fails to load, so the
+       hamburger button always works on mobile.
+       ============================================= -->
+  <script>
+  (function () {
+    var toggle = document.getElementById("menuToggle");
+    var links = document.getElementById("navLinks");
+    if (!toggle || !links) return;
+
+    function setOpen(open) {
+      links.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+      toggle.textContent = open ? "✕" : "☰";
+    }
+
+    toggle.addEventListener("click", function (e) {
+      e.preventDefault();
+      setOpen(!links.classList.contains("open"));
+    });
+
+    links.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () { setOpen(false); });
+    });
+  })();
+  </script>
 </body>
 </html>
